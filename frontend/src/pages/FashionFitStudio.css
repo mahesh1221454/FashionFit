@@ -1,0 +1,465 @@
+/* FashionFit AI Studio
+   Presentation-only stylesheet.
+   Existing generation/upload logic is unchanged.
+*/
+
+.details-container.ff-studio {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: clamp(24px, 3.5vw, 52px);
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ff-studio,
+.ff-studio * {
+  box-sizing: border-box;
+}
+
+.ff-studio .selected-design {
+  min-width: 0;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e9e5e0;
+  border-radius: 24px;
+  box-shadow: 0 15px 45px rgba(24, 35, 56, .035);
+}
+
+.ff-studio .selected-design-heading {
+  margin-bottom: 17px;
+}
+
+.ff-studio .selected-design-heading h2 {
+  margin: 5px 0 0;
+  color: #17233b;
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 750;
+  letter-spacing: -.6px;
+}
+
+.ff-studio .selected-design-image {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 4.35;
+  max-height: 560px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #f1f1f0;
+}
+
+.ff-studio .selected-design-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ff-studio .selected-design-chip {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border-radius: 999px;
+  background: #17233b;
+  color: #fff;
+  padding: 7px 13px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+
+.ff-studio .selected-design-meta {
+  padding: 20px 3px 3px;
+}
+
+.ff-studio .selected-design-meta h3 {
+  margin: 7px 0 7px;
+  font-size: clamp(20px, 2vw, 26px);
+  color: #17233b;
+  letter-spacing: -.55px;
+}
+
+.ff-studio .selected-design-meta p {
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #788499;
+}
+
+.ff-studio .upload-section {
+  min-width: 0;
+  padding: clamp(20px, 2.5vw, 34px);
+  border: 1px solid #e9e5e0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 15px 45px rgba(24, 35, 56, .035);
+}
+
+/* Preview mode */
+
+.ff-mode-section {
+  margin-bottom: 30px;
+}
+
+.ff-mode-heading {
+  margin-bottom: 17px;
+}
+
+.ff-studio-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #dc773d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.ff-mode-heading h2 {
+  margin: 9px 0 6px;
+  color: #17233b;
+  font-size: clamp(23px, 2.2vw, 29px);
+  font-weight: 750;
+  letter-spacing: -.9px;
+}
+
+.ff-mode-heading p {
+  margin: 0;
+  color: #7e8a9b;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ff-mode-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.ff-mode-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  min-height: 170px;
+  padding: 18px;
+  border: 1.5px solid #e7e9ee;
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .2s ease,
+              background .2s ease,
+              transform .2s ease,
+              box-shadow .2s ease;
+}
+
+.ff-mode-card:hover {
+  transform: translateY(-2px);
+  border-color: #e9a279;
+  box-shadow: 0 8px 25px rgba(23, 35, 59, .055);
+}
+
+.ff-mode-selected {
+  background: #fff8f1;
+  border-color: #dc773d;
+  box-shadow: inset 0 0 0 .5px #dc773d;
+}
+
+.ff-mode-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.ff-mode-card:focus-within {
+  outline: 3px solid rgba(220, 119, 61, .3);
+  outline-offset: 3px;
+}
+
+.ff-mode-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 9px;
+}
+
+.ff-mode-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #f2f4f7;
+  color: #17233b;
+}
+
+.ff-mode-selected .ff-mode-icon {
+  color: #c7662d;
+  background: #ffebdb;
+}
+
+.ff-mode-check {
+  color: #cbd2dc;
+}
+
+.ff-mode-selected .ff-mode-check {
+  color: #dc773d;
+  fill: #fff1e6;
+}
+
+.ff-mode-card strong {
+  color: #17233b;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.ff-mode-subtitle {
+  color: #59667b;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.ff-mode-card small {
+  color: #98a1ae;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Upload section */
+
+.ff-studio .upload-section-header {
+  margin-top: 4px;
+  margin-bottom: 18px;
+}
+
+.ff-studio .upload-section-header h1 {
+  margin: 8px 0;
+  color: #17233b;
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 750;
+  letter-spacing: -.8px;
+}
+
+.ff-studio .upload-section-header p {
+  color: #7d8a9b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.ff-studio .upload-progress-summary {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 15px;
+  border: 1px solid #edeef1;
+  border-radius: 13px;
+  background: #fafbfc;
+  margin-bottom: 18px;
+}
+
+.ff-studio .upload-progress-summary strong {
+  color: #17233b;
+  font-size: 15px;
+}
+
+.ff-studio .upload-progress-mini {
+  flex: 1;
+  min-width: 55px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e8eaf0;
+}
+
+.ff-studio .upload-progress-mini > div {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #df8246, #eeac71);
+  transition: width .25s ease;
+}
+
+/* Existing ImageUploader component remains functional */
+
+.ff-studio .ff-studio-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 13px;
+}
+
+.ff-studio .ff-studio-upload-grid.ff-studio-single {
+  grid-template-columns: minmax(180px, 245px);
+  justify-content: center;
+}
+
+.ff-studio .ff-upload-card {
+  border: 1.5px dashed #d9dde5;
+  border-radius: 16px;
+  background: #fbfbfa;
+  aspect-ratio: 3 / 4;
+  min-height: 190px;
+  transition: border-color .2s ease,
+              background .2s ease,
+              box-shadow .2s ease;
+}
+
+.ff-studio .ff-upload-card:hover,
+.ff-studio .ff-upload-dragging {
+  border-color: #dc773d;
+  background: #fffaf5;
+  box-shadow: 0 8px 24px rgba(220, 119, 61, .09);
+}
+
+.ff-studio .ff-upload-plus {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #fff0e4;
+  color: #da793e;
+  font-size: 25px;
+}
+
+.ff-studio .ff-upload-empty strong {
+  color: #17233b;
+  font-size: 13px;
+}
+
+.ff-studio .ff-upload-empty small {
+  color: #95a0b1;
+  font-size: 11px;
+}
+
+.ff-studio .ff-upload-filled {
+  background: #fff;
+  border-style: solid;
+  border-color: #e4e7ed;
+}
+
+.ff-studio .ff-upload-image-area {
+  background: #f7f7f6;
+}
+
+.ff-studio .ff-upload-footer {
+  background: #fff;
+}
+
+.ff-studio .upload-guidance {
+  margin-top: 17px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f5f8f6;
+  color: #526b5d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Primary generation action */
+
+.ff-studio .generate-button.premium-generate-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 20px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 13px;
+  background: #17233b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: .15px;
+  cursor: pointer;
+  box-shadow: 0 9px 22px rgba(23, 35, 59, .14);
+  transition: background .2s ease,
+              transform .2s ease,
+              box-shadow .2s ease;
+}
+
+.ff-studio .generate-button.premium-generate-button:hover:not(:disabled) {
+  background: #283954;
+  transform: translateY(-2px);
+  box-shadow: 0 13px 28px rgba(23, 35, 59, .2);
+}
+
+.ff-studio .generate-button.premium-generate-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.ff-studio .generate-button.premium-generate-button:focus-visible {
+  outline: 3px solid #e8a371;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1050px) {
+  .details-container.ff-studio {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 760px;
+  }
+
+  .ff-studio .selected-design-image {
+    max-height: 470px;
+  }
+}
+
+@media (max-width: 600px) {
+  .details-container.ff-studio {
+    gap: 18px;
+  }
+
+  .ff-studio .selected-design,
+  .ff-studio .upload-section {
+    padding: 17px;
+    border-radius: 18px;
+  }
+
+  .ff-mode-options {
+    gap: 9px;
+  }
+
+  .ff-mode-card {
+    padding: 12px;
+    min-height: 165px;
+  }
+
+  .ff-mode-card strong {
+    font-size: 13px;
+  }
+
+  .ff-mode-subtitle {
+    font-size: 11px;
+  }
+
+  .ff-mode-card small {
+    font-size: 10px;
+  }
+
+  .ff-studio .ff-studio-upload-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ff-studio .ff-studio-upload-grid.ff-studio-single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 290px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-mode-card,
+  .ff-studio .ff-upload-card,
+  .ff-studio .generate-button.premium-generate-button {
+    transition: none;
+  }
+}

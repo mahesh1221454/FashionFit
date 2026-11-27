@@ -1,0 +1,360 @@
+﻿/* =========================================================
+   PERFECTMESS · FASHIONFIT — DESIGN TOKENS
+   Premium Light Theme
+   ========================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* Fonts */
+  --font-sans: "Inter Variable", Inter, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+
+  /* Neutrals */
+  --ink: #1b1916;
+  --ink-2: #2f2b26;
+  --text-primary: var(--ink);
+  --text-secondary: #5f584f;
+  --text-muted: #8a8278;
+  --neutral-400: #a59d92;
+  --neutral-300: #cfc8bd;
+
+  /* Backgrounds */
+  --bg-main: #f5f2ed;
+  --bg-soft: #faf8f5;
+  --surface: #ffffff;
+  --surface-muted: #f7f4ef;
+  --surface-hover: var(--accent-softer);
+
+  /* Borders */
+  --border: #e6e0d6;
+  --border-soft: #efeae3;
+  --border-strong: #d7cfc3;
+
+  /* Brand colors */
+  --accent: #8c6a43;
+  --accent-dark: #6e5131;
+  --accent-strong: #6e5131;
+  --accent-muted: #b89a72;
+  --accent-border: #e3d5c1;
+  --accent-soft: #f1e9dd;
+  --accent-softer: #f9f5ef;
+  --gold: #c9a46a;
+
+  --dark: var(--ink);
+  --dark-soft: var(--ink-2);
+
+  /* Status */
+  --success: #2f7a4f;
+  --success-soft: #edf6f0;
+  --success-border: #cfe5d7;
+  --danger: #b4372f;
+  --danger-soft: #fbefed;
+  --danger-border: #efcfca;
+
+  /* Shape */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(28, 24, 20, 0.05);
+  --shadow-soft: 0 1px 2px rgba(28, 24, 20, 0.04),
+    0 6px 20px rgba(28, 24, 20, 0.05);
+  --shadow-card: 0 2px 6px rgba(28, 24, 20, 0.05),
+    0 18px 40px rgba(28, 24, 20, 0.1);
+  --shadow-pop: 0 24px 70px rgba(28, 24, 20, 0.22);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.18s;
+  --dur: 0.35s;
+
+  /* Layout */
+  --sidebar-width: 264px;
+  --content-max: 1320px;
+}
+
+/* Base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--bg-main);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--ink);
+  color: #fff;
+}
+
+:where(
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  [role="button"],
+  [role="checkbox"]
+):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Typography */
+
+.page-header h1,
+.custom-page-header h1,
+.tryon-page h1,
+.upload-section-header h1,
+.results-hero h1,
+.cd-header h1,
+.co-hidden-heading h1,
+.tm-heading h1,
+.pm-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.eyebrow,
+.custom-eyebrow,
+.ff-studio-eyebrow,
+.cd-eyebrow,
+.co-overline,
+.tm-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Primary Buttons */
+
+.pm-btn,
+.generate-button,
+.premium-generate-button,
+.download-pdf-button,
+.custom-continue-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(27, 25, 22, 0.16);
+  transition:
+    background var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) ease;
+}
+
+.pm-btn:hover:not(:disabled),
+.generate-button:hover:not(:disabled),
+.premium-generate-button:hover:not(:disabled),
+.download-pdf-button:hover:not(:disabled),
+.custom-continue-button:hover:not(:disabled) {
+  background: var(--ink-2);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(27, 25, 22, 0.2);
+}
+
+.pm-btn:active:not(:disabled),
+.generate-button:active:not(:disabled),
+.premium-generate-button:active:not(:disabled),
+.download-pdf-button:active:not(:disabled),
+.custom-continue-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.pm-btn svg:last-child,
+.generate-button svg:last-child,
+.premium-generate-button svg:last-child {
+  transition: transform 0.25s var(--ease);
+}
+
+.pm-btn:hover:not(:disabled) svg:last-child,
+.generate-button:hover:not(:disabled) svg:last-child,
+.premium-generate-button:hover:not(:disabled) svg:last-child {
+  transform: translateX(4px);
+}
+
+.pm-btn:disabled,
+.generate-button:disabled,
+.premium-generate-button:disabled,
+.download-pdf-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Secondary Buttons */
+
+.pm-btn-outline,
+.back-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none;
+  transition:
+    border-color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease);
+}
+
+.pm-btn-outline:hover,
+.back-button:hover,
+.secondary-button:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.back-button:hover svg:first-child {
+  transform: translateX(-3px);
+}
+
+.back-button svg {
+  transition: transform 0.25s var(--ease);
+}
+
+/* Ripple Effects */
+
+.fashion-ripple-enabled {
+  position: relative;
+  overflow: hidden;
+}
+
+.fashion-button-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(140, 106, 67, 0.32) !important;
+  transform: scale(0);
+  pointer-events: none;
+  animation: pm-ripple 0.6s ease-out forwards !important;
+}
+
+.pm-btn .fashion-button-ripple,
+.generate-button .fashion-button-ripple,
+.download-pdf-button .fashion-button-ripple {
+  background: rgba(201, 164, 106, 0.45) !important;
+}
+
+/* Animations */
+
+@keyframes pm-ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@keyframes pm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pm-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@keyframes pm-slide-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+}
+
+@keyframes pm-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes pm-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes pm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cm-spinner,
+.pm-spin {
+  animation: pm-spin 0.8s linear infinite;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -254,6 +254,7 @@ export const createBulkCustomDesigns = async ({
 
 export const createGeneration = async ({
   design_id,
+  view_mode = "three",
   front,
   left,
   right,
@@ -262,11 +263,20 @@ export const createGeneration = async ({
     throw new Error("Design ID is missing.");
   }
 
+  if (!["single", "three"].includes(view_mode)) {
+    throw new Error("Invalid generation view mode.");
+  }
+
+  const requiredViews =
+    view_mode === "single"
+      ? ["front"]
+      : ["front", "left", "right"];
+
   const images = { front, left, right };
 
-  const missing = Object.entries(images)
-    .filter(([, file]) => !file)
-    .map(([view]) => view);
+  const missing = requiredViews.filter(
+    (view) => !images[view]
+  );
 
   if (missing.length) {
     throw new Error(
@@ -275,10 +285,12 @@ export const createGeneration = async ({
   }
 
   const formData = new FormData();
-  formData.append("design_id", design_id);
 
-  Object.entries(images).forEach(([view, file]) => {
-    formData.append(view, file);
+  formData.append("design_id", design_id);
+  formData.append("view_mode", view_mode);
+
+  requiredViews.forEach((view) => {
+    formData.append(view, images[view]);
   });
 
   const response = await api.post(

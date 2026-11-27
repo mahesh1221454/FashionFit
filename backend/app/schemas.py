@@ -47,6 +47,7 @@ class DesignResponse(BaseModel):
 class GenerationJobResponse(BaseModel):
     id: UUID
     design_id: UUID
+    view_mode: str = "three"
 
     status: str
     progress: int

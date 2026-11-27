@@ -54,9 +54,29 @@ def money(value):
     return str(value.quantize(Decimal("0.000001")))
 
 
+def optional_decimal_setting(name, default):
+    value = os.getenv(name, default).strip()
+    try:
+        amount = Decimal(value)
+        if not amount.is_finite() or amount < 0:
+            raise ValueError("Rate must be nonnegative")
+        return amount
+    except (InvalidOperation, ValueError) as error:
+        raise RuntimeError(
+            f"Invalid pricing setting: {name}"
+        ) from error
+
+
 def pricing():
     return {
         "model": setting("GEMINI_MODEL"),
+        "validation_model": setting("VIEW_VALIDATION_MODEL"),
+        "validation_input": optional_decimal_setting(
+            "GEMINI_COST_VALIDATION_INPUT", "0.25"
+        ),
+        "validation_text": optional_decimal_setting(
+            "GEMINI_COST_VALIDATION_TEXT_OUTPUT", "1.50"
+        ),
         "input": decimal_setting(
             "GEMINI_COST_FLASH_LITE_IMAGE_INPUT"
         ),
@@ -87,13 +107,32 @@ def calculate_attempt_cost(record, rates):
     Missing thinking count is inferred as zero only when
     the aggregate total proves no additional tokens exist.
     """
-    if record.model_name != rates["model"]:
+    if record.model_name == rates["model"]:
+        model_input_rate = rates["input"]
+        model_text_rate = rates["text"]
+        model_image_rate = rates["image"]
+        image_tokens = record.image_output_tokens
+
+    elif record.model_name == rates["validation_model"]:
+        model_input_rate = rates["validation_input"]
+        model_text_rate = rates["validation_text"]
+        model_image_rate = Decimal("0")
+
+        # Validation is text-only; missing image output
+        # tokens are legitimately zero for this model.
+        image_tokens = (
+            record.image_output_tokens
+            if record.image_output_tokens is not None
+            else 0
+        )
+
+    else:
         return None, "unsupported_model"
 
     required = (
         record.input_tokens,
         record.output_tokens,
-        record.image_output_tokens,
+        image_tokens,
     )
 
     if any(value is None for value in required):
@@ -102,7 +141,7 @@ def calculate_attempt_cost(record, rates):
     try:
         input_count = int(record.input_tokens)
         output_count = int(record.output_tokens)
-        image_count = int(record.image_output_tokens)
+        image_count = int(image_tokens)
 
         text_count = (
             int(record.text_output_tokens)
@@ -183,19 +222,19 @@ def calculate_attempt_cost(record, rates):
 
     input_cost = (
         Decimal(input_count)
-        * rates["input"]
+        * model_input_rate
         / million
     )
 
     image_cost = (
         Decimal(image_count)
-        * rates["image"]
+        * model_image_rate
         / million
     )
 
     text_cost = (
         Decimal(non_image_count + thinking_count)
-        * rates["text"]
+        * model_text_rate
         / million
     )
 
@@ -309,6 +348,13 @@ def usage_details(records):
             "estimated_cost_inr": (
                 money(view_inr) if complete else None
             ),
+            "known_cost_inr": (
+                money(view_inr) if view_attempts else None
+            ),
+            "unpriced_requests": sum(
+                item["estimated_cost"] is None
+                for item in view_attempts
+            ),
             "cost_status": (
                 "estimated" if complete
                 else "unavailable_or_incomplete"
@@ -341,6 +387,13 @@ def usage_details(records):
         ),
         "estimated_cost_inr": (
             money(known_inr) if all_complete else None
+        ),
+        "known_cost_inr": (
+            money(known_inr) if attempts else None
+        ),
+        "unpriced_requests": sum(
+            item["estimated_cost"] is None
+            for item in attempts
         ),
         "estimated_cost_usd": (
             money(known_usd) if all_complete else None
@@ -431,6 +484,7 @@ def serialize_job(job, include_details=False, db=None):
             str(job.design_id) if job.design_id else None
         ),
         "status": job.status,
+        "view_mode": getattr(job, "view_mode", None) or "three",
         "progress": job.progress,
         "error_message": job.error_message,
         "created_at": (
@@ -446,11 +500,16 @@ def serialize_job(job, include_details=False, db=None):
     if not include_details:
         return result
 
-    job_views = (
-        VIEWS
-        if job.back_image_url or job.output_back_url
-        else VIEWS[:3]
-    )
+    view_mode = getattr(job, "view_mode", None) or "three"
+
+    if view_mode == "single":
+        job_views = ("front",)
+    else:
+        job_views = (
+            VIEWS
+            if job.back_image_url or job.output_back_url
+            else VIEWS[:3]
+        )
 
     result["uploaded_images"] = {
         view: upload_image_details(

@@ -28,6 +28,7 @@ from app.services.generation_service import (
     process_generation,
     validate_user_images,
     view_is_already_generated,
+    get_generation_views,
 )
 
 from app.services.storage_service import (
@@ -56,11 +57,24 @@ async def create_generation(
     design_id: str = Form(...),
 
     front: UploadFile = File(...),
-    left: UploadFile = File(...),
-    right: UploadFile = File(...),
+    left: UploadFile | None = File(None),
+    right: UploadFile | None = File(None),
+    view_mode: str = Form("three"),
 
     db: Session = Depends(get_db),
 ):
+
+    if view_mode not in ("single", "three"):
+        raise HTTPException(
+            status_code=400,
+            detail="view_mode must be single or three",
+        )
+
+    if view_mode == "three" and (left is None or right is None):
+        raise HTTPException(
+            status_code=422,
+            detail="Front, left and right images are required.",
+        )
 
     design = (
         db.query(Design)
@@ -81,19 +95,24 @@ async def create_generation(
         "front",
     )
 
-    left_path = await save_upload(
-        left,
-        "left",
-    )
+    left_path = None
+    right_path = None
 
-    right_path = await save_upload(
-        right,
-        "right",
-    )
+    if view_mode == "three":
+        left_path = await save_upload(
+            left,
+            "left",
+        )
+
+        right_path = await save_upload(
+            right,
+            "right",
+        )
 
     job = GenerationJob(
         id=uuid.uuid4(),
         design_id=design.id,
+        view_mode=view_mode,
 
         front_image_url=front_path,
         left_image_url=left_path,
@@ -116,6 +135,7 @@ async def create_generation(
     return {
         "job_id": str(job.id),
         "status": job.status,
+        "view_mode": job.view_mode,
     }
 
 
@@ -244,7 +264,7 @@ def retry_generation(
             ),
         )
 
-    views = ("front", "left", "right")
+    views = get_generation_views(job)
 
     completed_views = []
     pending_views = []
@@ -307,7 +327,8 @@ def retry_generation(
 
     job.progress = max(
         0,
-        len(completed_views) * 30,
+        95 if len(views) == 1 and completed_views
+        else len(completed_views) * 30,
     )
 
     db.commit()

@@ -9,6 +9,8 @@ import {
 } from "react-router-dom";
 
 import ImageUploader from "../components/ImageUploader";
+import ViewModeSelector from "../components/ViewModeSelector";
+import "./FashionFitStudio.css";
 
 import {
   getDesign,
@@ -50,6 +52,12 @@ export default function DesignDetailsPage() {
     loading,
     setLoading,
   ] = useState(false);
+
+  const [viewMode, setViewMode] = useState("three");
+  const requiredViews = viewMode === "single"
+    ? ["front"]
+    : ["front", "left", "right"];
+
 
 
   // =========================================================
@@ -280,17 +288,12 @@ export default function DesignDetailsPage() {
       // VALIDATE 3 FILES
       // =====================================================
 
-      if (
-        !front ||
-        !left ||
-        !right
-      ) {
-
+      if (!front || (viewMode === "three" && (!left || !right))) {
         alert(
-          "Please upload all three customer images."
+          viewMode === "single"
+            ? "Please upload the front customer image."
+            : "Please upload all three customer images."
         );
-
-
         return;
       }
 
@@ -350,6 +353,7 @@ export default function DesignDetailsPage() {
           await createGeneration({
             design_id:
               designId,
+            view_mode: viewMode,
 
             front:
               front,
@@ -444,11 +448,8 @@ export default function DesignDetailsPage() {
   // UPLOAD COUNT
   // =========================================================
 
-  const uploadedCount =
-    Object.values(
-      files
-    ).filter(
-      Boolean
+  const uploadedCount = requiredViews.filter(
+      (view) => Boolean(files[view])
     ).length;
 
 
@@ -551,7 +552,7 @@ export default function DesignDetailsPage() {
             MAIN
         ================================================= */}
 
-        <div className="details-container">
+        <div className="details-container ff-studio">
 
 
           {/* ===============================================
@@ -636,6 +637,14 @@ export default function DesignDetailsPage() {
           <section className="upload-section">
 
 
+            <ViewModeSelector
+              value={viewMode}
+              onChange={(mode) => {
+                if (loading) return;
+                setViewMode(mode);
+              }}
+            />
+
             <div className="upload-section-header">
 
               <span className="eyebrow">
@@ -649,10 +658,9 @@ export default function DesignDetailsPage() {
 
 
               <p>
-                Add three clear full-body
-                photographs to generate
-                a consistent multi-angle
-                fashion preview.
+                {viewMode === "single"
+                  ? "Add one clear front-facing full-body photograph to generate your fashion preview."
+                  : "Add three clear full-body photographs to generate a consistent multi-angle fashion preview."}
               </p>
 
             </div>
@@ -667,7 +675,7 @@ export default function DesignDetailsPage() {
               <div>
 
                 <strong>
-                  {uploadedCount}/3
+                  {uploadedCount}/{requiredViews.length}
                 </strong>
 
 
@@ -684,7 +692,7 @@ export default function DesignDetailsPage() {
                   style={{
                     width:
                       `${
-                        uploadedCount / 3 *
+                        uploadedCount / requiredViews.length *
                         100
                       }%`,
                   }}
@@ -699,7 +707,7 @@ export default function DesignDetailsPage() {
                 UPLOAD GRID
             ============================================= */}
 
-            <div className="upload-grid">
+            <div className={`upload-grid ff-studio-upload-grid ${viewMode === "single" ? "ff-studio-single" : "ff-studio-three"}`}>
 
 
               <ImageUploader
@@ -720,7 +728,8 @@ export default function DesignDetailsPage() {
               />
 
 
-              <ImageUploader
+              {viewMode === "three" && (
+<ImageUploader
                 disabled={loading}
                 label="Left View"
 
@@ -736,9 +745,11 @@ export default function DesignDetailsPage() {
                     )
                 }
               />
+              )}
 
 
-              <ImageUploader
+              {viewMode === "three" && (
+<ImageUploader
                 disabled={loading}
                 label="Right View"
 
@@ -754,6 +765,7 @@ export default function DesignDetailsPage() {
                     )
                 }
               />
+              )}
 
 
 

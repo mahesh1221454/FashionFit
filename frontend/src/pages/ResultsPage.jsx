@@ -232,11 +232,12 @@ export default function ResultsPage() {
         setGenerationError("");
 
         if (data.status === "completed") {
-          const allReady = [
-            "front",
-            "left",
-            "right",
-          ].every(
+          const requiredViews =
+            data.view_mode === "single"
+              ? ["front"]
+              : ["front", "left", "right"];
+
+          const allReady = requiredViews.every(
             view => Boolean(data[`output_${view}_url`])
           );
 
@@ -322,20 +323,26 @@ export default function ResultsPage() {
 
   }, [jobId]);
 
-  const previewImages = [
+  const isSingleView = job?.view_mode === "single";
+
+  const previewImages = job ? [
     {
       title: "Front View",
       image: job?.output_front_url,
     },
-    {
-      title: "Left View",
-      image: job?.output_left_url,
-    },
-    {
-      title: "Right View",
-      image: job?.output_right_url,
-    },
-  ];
+    ...(!isSingleView
+      ? [
+          {
+            title: "Left View",
+            image: job?.output_left_url,
+          },
+          {
+            title: "Right View",
+            image: job?.output_right_url,
+          },
+        ]
+      : []),
+  ] : [];
 
   const readyCount = previewImages.filter(
     item => Boolean(item.image)
@@ -813,14 +820,12 @@ export default function ResultsPage() {
               job.output_front_url
             ),
 
-            imageUrlToDataUrl(
-              job.output_left_url
-            ),
-
-            imageUrlToDataUrl(
-              job.output_right_url
-            ),
-
+            ...(isSingleView
+              ? [Promise.resolve(null), Promise.resolve(null)]
+              : [
+                  imageUrlToDataUrl(job.output_left_url),
+                  imageUrlToDataUrl(job.output_right_url),
+                ]),
           ]);
 
 
@@ -924,26 +929,30 @@ export default function ResultsPage() {
         );
 
 
-        addPdfImage(
-          pdf,
-          left,
-          112,
-          42,
-          imageWidth,
-          imageHeight,
-          "Left View"
-        );
+        if (!isSingleView) {
+          addPdfImage(
+            pdf,
+            left,
+            112,
+            42,
+            imageWidth,
+            imageHeight,
+            "Left View"
+          );
+        }
 
 
-        addPdfImage(
-          pdf,
-          right,
-          70,
-          158,
-          imageWidth,
-          imageHeight,
-          "Right View"
-        );
+        if (!isSingleView) {
+          addPdfImage(
+            pdf,
+            right,
+            70,
+            158,
+            imageWidth,
+            imageHeight,
+            "Right View"
+          );
+        }
 
 
 
@@ -1876,7 +1885,7 @@ export default function ResultsPage() {
     ? "Generation Interrupted"
     : generationComplete
       ? "Generation Complete"
-      : `Generating ${readyCount}/${previewImages.length}`}
+      : job ? `Generating ${readyCount}/${previewImages.length}` : "Loading preview..."}
 </span>
 
         </div>
@@ -1895,10 +1904,9 @@ export default function ResultsPage() {
 
 
           <p>
-            Review all generated angles and
-            complete the tailoring
-            measurements for the final
-            customer report.
+            {isSingleView
+              ? "Review your generated front view and complete the tailoring measurements for the final customer report."
+              : "Review all generated angles and complete the tailoring measurements for the final customer report."}
           </p>
 
         </div>
@@ -1923,7 +1931,9 @@ export default function ResultsPage() {
             </span>
 
             <span>
-              {readyCount}/{previewImages.length} Ready |
+              {job
+                ? `${readyCount}/${previewImages.length} Ready`
+                : "Loading preview..."} |
               {" "}{Math.round(progress)}%
             </span>
           </div>
@@ -1990,13 +2000,30 @@ export default function ResultsPage() {
 
 
               <div className="four-view-badge">
-  {readyCount}/{previewImages.length} Ready
+  {job
+    ? `${readyCount}/${previewImages.length} Ready`
+    : "Loading..."}
 </div>
 
             </div>
 
 
             <div className="small-results-grid">
+  {!job && (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        padding: "28px 20px",
+        color: "#64748b",
+        fontSize: 14,
+        gridColumn: "1 / -1",
+        textAlign: "center",
+      }}
+    >
+      Loading your preview...
+    </div>
+  )}
   {previewImages.map((item, index) => (
     <button
       type="button"

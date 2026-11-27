@@ -860,6 +860,94 @@ Return exactly one back-view photograph.
 # =========================================================
 
 
+
+# =========================================================
+# SINGLE / THREE VIEW GEMINI PROMPT STRATEGIES
+# =========================================================
+
+def build_single_view_prompt() -> str:
+    """
+    Dedicated single-view generation prompt.
+
+    Preserve all existing identity, body, garment,
+    photographic realism and front-view safeguards.
+    """
+
+    original_front_prompt = build_tryon_prompt("front")
+
+    single_view_instructions = """
+GENERATION MODE: SINGLE VIEW (FRONT ONLY)
+
+TASK:
+Create exactly ONE realistic front-facing fashion try-on
+photograph of the customer wearing the selected garment.
+
+INPUT REFERENCES:
+- IMAGE 1 is the actual customer's front photograph.
+- IMAGE 2 is the selected garment reference.
+- No left or right customer photographs are available.
+- Do not require, request or invent additional photographs.
+
+IDENTITY PRESERVATION:
+- Keep the real customer's face, facial features, hairstyle,
+  skin tone, body proportions, age appearance and identity.
+- Edit the existing customer photograph rather than
+  generating a different person.
+- Preserve natural anatomical proportions.
+
+GARMENT PRESERVATION:
+- Accurately reproduce the selected garment's design,
+  fabric, color, pattern, embroidery and details.
+- Preserve the intended garment length and fit.
+- Do not replace the garment with another design.
+- Preserve applicable accessories and footwear.
+
+VIEW REQUIREMENTS:
+- Generate FRONT VIEW ONLY.
+- The customer must remain front-facing.
+- Maintain upright portrait orientation.
+- Create one coherent, photorealistic output.
+- Do not generate a collage, contact sheet,
+  side view, rear view or multiple poses.
+- Do not invent missing side-view anatomy.
+- Keep natural lighting and realistic fabric behavior.
+
+FINAL OUTPUT:
+Exactly one front-facing virtual try-on photograph.
+"""
+
+    return (
+        original_front_prompt
+        + "\n\n"
+        + single_view_instructions.strip()
+    )
+
+
+def build_generation_prompt(
+    view_mode: str,
+    view: str,
+) -> str:
+    """
+    Select the correct prompt without changing
+    the existing three-view prompt implementation.
+    """
+
+    if view_mode == "single":
+        if view != "front":
+            raise ValueError(
+                "Single View supports Front generation only."
+            )
+
+        return build_single_view_prompt()
+
+    if view_mode == "three":
+        return build_tryon_prompt(view)
+
+    raise ValueError(
+        f"Unsupported generation mode: {view_mode}"
+    )
+
+
 def build_v4_reference_contents(
     prompt,
     view,
@@ -1596,6 +1684,7 @@ def generate_single_image(
     job_id: str,
     usage_job_id=None,
     identity_image_path: str = None, customer_image_paths=None,
+    view_mode: str = "three",
 ):
 
     # =====================================================
@@ -1625,6 +1714,20 @@ def generate_single_image(
             f"Invalid view: {view}"
         )
 
+
+    # =====================================================
+    # VALIDATE GENERATION MODE
+    # =====================================================
+
+    if view_mode not in ("single", "three"):
+        raise ValueError(
+            f"Invalid generation mode: {view_mode}"
+        )
+
+    if view_mode == "single" and view != "front":
+        raise ValueError(
+            "Single View can generate Front only."
+        )
 
     # =====================================================
     # VALIDATE FILES
@@ -1797,7 +1900,7 @@ def generate_single_image(
         )
 
     prompt = (
-        build_tryon_prompt(view)
+        build_generation_prompt(view_mode, view)
         + "\\n\\nSTRICT OUTPUT DIRECTION:"
         + STRICT_VIEW_PROMPTS[view]
         + "\\nThe strict output direction takes priority "
@@ -1811,11 +1914,15 @@ def generate_single_image(
     # =====================================================
 
 
-    required_views = ("front", "left", "right")
+    required_views = (
+        ("front",)
+        if view_mode == "single"
+        else ("front", "left", "right")
+    )
 
     if not customer_image_paths:
         raise ValueError(
-            "All three customer photographs are required."
+            "Customer photographs are required."
         )
 
     customer_images = {}
@@ -1839,7 +1946,8 @@ def generate_single_image(
             )
 
     print(
-        f"[MULTI-ANGLE] Prepared all three customer references "
+        f"[GENERATION] Mode={view_mode}; "
+        f"prepared {len(required_views)} customer reference(s) "
         f"for {view.upper()} generation."
     )
 

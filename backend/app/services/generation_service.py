@@ -77,6 +77,25 @@ def catalog_url_to_local_path(
 # VALIDATE USER IMAGES
 # =========================================================
 
+# =========================================================
+# MODE-AWARE GENERATION
+# =========================================================
+
+def get_generation_views(job: GenerationJob):
+    """Return required views for this generation job."""
+    view_mode = getattr(job, "view_mode", None) or "three"
+
+    if view_mode == "single":
+        return ("front",)
+
+    if view_mode == "three":
+        return ("front", "left", "right")
+
+    raise ValueError(
+        f"Unsupported generation view mode: {view_mode}"
+    )
+
+
 def validate_user_images(
     job: GenerationJob,
 ):
@@ -90,7 +109,10 @@ def validate_user_images(
         "right": job.right_image_url,
     }
 
-    for view, image_path in images.items():
+    required_views = get_generation_views(job)
+
+    for view in required_views:
+        image_path = images[view]
 
         if not image_path:
             raise ValueError(
@@ -246,6 +268,7 @@ def generate_view(
             "right": job.right_image_url,
         }, usage_job_id=str(job.id),
         identity_image_path=job.front_image_url,
+        view_mode=getattr(job, "view_mode", None) or "three",
              )
 
     output_url = result.get(
@@ -348,6 +371,16 @@ def process_generation(
 
 
     try:
+
+        required_views = get_generation_views(job)
+        view_mode = (
+            "single" if required_views == ("front",)
+            else "three"
+        )
+
+        print(
+            f"[GENERATION] Mode: {view_mode}"
+        )
 
         print()
         print(
@@ -469,44 +502,50 @@ def process_generation(
             person_image_path=(
                 job.front_image_url
             ),
-            progress_after=35,
+            progress_after=(
+                95 if view_mode == "single" else 35
+            ),
         )
 
 
-        # =================================================
-        # LEFT VIEW
-        # =================================================
+        left_url = None
+        right_url = None
 
-        left_url = generate_view(
-            db=db,
-            job=job,
-            design_image_path=(
-                design_image_path
-            ),
-            view="left",
-            person_image_path=(
-                job.left_image_url
-            ),
-            progress_after=65,
-        )
+        if view_mode == "three":
+            # =================================================
+            # LEFT VIEW
+            # =================================================
+
+            left_url = generate_view(
+                db=db,
+                job=job,
+                design_image_path=(
+                    design_image_path
+                ),
+                view="left",
+                person_image_path=(
+                    job.left_image_url
+                ),
+                progress_after=65,
+            )
 
 
-        # =================================================
-        # RIGHT VIEW
-        # =================================================
+            # =================================================
+            # RIGHT VIEW
+            # =================================================
 
-        right_url = generate_view(
-            db=db,
-            job=job,
-            design_image_path=(
-                design_image_path
-            ),
-            view="right",
-            person_image_path=(
-                job.right_image_url
-            ),
-            progress_after=95,
-        )
+            right_url = generate_view(
+                db=db,
+                job=job,
+                design_image_path=(
+                    design_image_path
+                ),
+                view="right",
+                person_image_path=(
+                    job.right_image_url
+                ),
+                progress_after=95,
+            )
 
 
         # =================================================

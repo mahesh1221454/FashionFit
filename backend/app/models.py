@@ -129,6 +129,13 @@ class Design(Base):
 class GenerationJob(Base):
     __tablename__ = "generation_jobs"
 
+    view_mode = Column(
+        String(16),
+        nullable=False,
+        default="three",
+        server_default="three",
+    )
+
     id = Column(
         UUID(as_uuid=True),
         primary_key=True,
@@ -148,12 +155,12 @@ class GenerationJob(Base):
 
     left_image_url = Column(
         Text,
-        nullable=False,
+        nullable=True,
     )
 
     right_image_url = Column(
         Text,
-        nullable=False,
+        nullable=True,
     )
 
     back_image_url = Column(

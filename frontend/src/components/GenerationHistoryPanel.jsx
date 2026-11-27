@@ -85,14 +85,21 @@ function CostCard({ label, value, description, Icon }) {
   );
 }
 
-function ImageGallery({ title, images, onPreview }) {
+function ImageGallery({
+  title,
+  images,
+  onPreview,
+  viewMode = "three",
+}) {
   return (
     <section className="gh-section">
       <h3>{title}</h3>
 
       <div className="gh-image-grid">
         {VIEWS.filter(
-          (view) => view !== "back" || Boolean(images?.back)
+          (view) =>
+            (viewMode !== "single" || view === "front") &&
+            (view !== "back" || Boolean(images?.back))
         ).map((view) => {
           const image = images?.[view];
           const available =
@@ -340,6 +347,20 @@ export default function GenerationHistoryPanel({
   const byView = usage?.by_view || {};
   const attempts = usage?.attempts || [];
 
+  const jobCostIsPartial =
+    (usage?.unpriced_requests || 0) > 0;
+
+  const jobCostValue =
+    usage?.estimated_cost_inr ??
+    usage?.known_cost_inr;
+
+  const jobCostDescription =
+    !usage?.tracked_requests
+      ? "No recorded Gemini requests"
+      : jobCostIsPartial
+        ? `${usage.unpriced_requests} request(s) not priced. Known costs only.`
+        : "Includes recorded image generation and validation requests";
+
   return (
     <div className="gh-root">
       <div className="gh-header">
@@ -523,15 +544,13 @@ export default function GenerationHistoryPanel({
 
               <div className="gh-metrics">
                 <CostCard
-                  label="Estimated Job Cost"
-                  value={money(
-                    usage?.estimated_cost_inr,
-                  )}
-                  description={
-                    usage?.cost_status === "estimated"
-                      ? "Calculated from tracked attempts"
-                      : "Insufficient verified usage data"
+                  label={
+                    jobCostIsPartial
+                      ? "Partial Job Cost"
+                      : "Estimated Job Cost"
                   }
+                  value={money(jobCostValue)}
+                  description={jobCostDescription}
                   Icon={Coins}
                 />
 
@@ -567,6 +586,14 @@ export default function GenerationHistoryPanel({
                 <h3>Generation Information</h3>
 
                 <div className="gh-info-grid">
+                  <div>
+                    <span>Generation Mode</span>
+                    <strong>
+                      {selectedJob.view_mode === "single"
+                        ? "Single View"
+                        : "3 Sides View"}
+                    </strong>
+                  </div>
                   <div>
                     <span>Created</span>
                     <strong>
@@ -606,12 +633,14 @@ export default function GenerationHistoryPanel({
               <ImageGallery
                 title="Customer Uploaded Images"
                 images={selectedJob.uploaded_images}
+                viewMode={selectedJob.view_mode || "three"}
                 onPreview={setPreview}
               />
 
               <ImageGallery
                 title="AI Generated Images"
                 images={selectedJob.generated_images}
+                viewMode={selectedJob.view_mode || "three"}
                 onPreview={setPreview}
               />
 
@@ -632,7 +661,11 @@ export default function GenerationHistoryPanel({
 
                     <tbody>
                       {VIEWS.filter(
-                        (view) => view !== "back" || Boolean(byView.back?.attempts)
+                        (view) =>
+                          (selectedJob.view_mode !== "single" ||
+                            view === "front") &&
+                          (view !== "back" ||
+                            Boolean(byView.back?.attempts))
                       ).map((view) => {
                         const entry = byView[view] || {};
 
@@ -655,9 +688,22 @@ export default function GenerationHistoryPanel({
                             <td>
                               <strong>
                                 {money(
-                                  entry.estimated_cost_inr,
+                                  entry.estimated_cost_inr ??
+                                    entry.known_cost_inr,
                                 )}
                               </strong>
+                              {(entry.unpriced_requests || 0) > 0 && (
+                                <small
+                                  style={{
+                                    display: "block",
+                                    color: "#b45309",
+                                    fontSize: 10,
+                                    marginTop: 3,
+                                  }}
+                                >
+                                  Partial estimate
+                                </small>
+                              )}
                             </td>
                           </tr>
                         );
